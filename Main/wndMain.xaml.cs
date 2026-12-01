@@ -1,4 +1,5 @@
-﻿using System;
+﻿using InvoiceProjectPrototype.Search;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
@@ -86,19 +87,23 @@ namespace InvoiceProjectPrototype.Main
         // this will call the search window
         private void MenuSearchForInvoice_Click(object sender, RoutedEventArgs e)
         {
-            // grab the window
-            InvoiceProjectPrototype.Search.wndSearch SearchWindow = new InvoiceProjectPrototype.Search.wndSearch();
-
-            if (SearchWindow.ShowDialog() == true)
+            try
             {
-                // make sure this can be null so we don't get weird errors
-                int? SelectedInvoiceID = SearchWindow.SelectedInvoiceID;
+                wndSearch searchWindow = new wndSearch();
+                searchWindow.Owner = this;
 
-                if (SelectedInvoiceID.HasValue)
+                if (searchWindow.ShowDialog() == true)
                 {
-                    // load the invoice here
-                    LoadInvoice(SelectedInvoiceID.Value);
+                    if (searchWindow.SelectedInvoiceID.HasValue)
+                    {
+                        int invoiceID = searchWindow.SelectedInvoiceID.Value;
+                        LoadInvoice(invoiceID);
+                    }
                 }
+            }
+            catch (Exception)
+            {
+                throw new Exception("Error calling search window");
             }
         }
 
