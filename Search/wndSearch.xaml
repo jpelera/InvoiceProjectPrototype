@@ -23,33 +23,104 @@
             <StackPanel Margin="0,0,15,0">
                 <Label Content="Invoice Number"/>
                 <ComboBox x:Name="cmbInvoiceNum"
-                          Width="200"/>
+                          Width="200" SelectionChanged="Filter_SelectionChanged"/>
             </StackPanel>
 
             <StackPanel Margin="0,0,15,0">
                 <Label Content="Invoice Date"/>
                 <ComboBox x:Name="cmbInvoiceDate"
-                          Width="200"/>
+                          Width="200" SelectionChanged="Filter_SelectionChanged"/>
             </StackPanel>
 
             <StackPanel>
                 <Label Content="Total Charge"/>
                 <ComboBox x:Name="cmbTotalCost"
-                          Width="200"/>
+                          Width="200" SelectionChanged="Filter_SelectionChanged"/>
             </StackPanel>
 
         </StackPanel>
         <!-- Invoice Search Results -->
         <DataGrid x:Name="dgInvoices"
-                  Grid.Row="1"
-                  AutoGenerateColumns="True"
-                  IsReadOnly="True"
-                  SelectionMode="Single"
-                  SelectionUnit="FullRow"/>
+          Grid.Row="1"
+          AutoGenerateColumns="True"
+          IsReadOnly="True"
+          CanUserAddRows="False"
+          SelectionMode="Single"
+          SelectionUnit="FullRow"
+          SelectionChanged="dgInvoices_SelectionChanged"
+          RowHeight="35"
+          AlternationCount="2"
+          HeadersVisibility="Column"
+          GridLinesVisibility="Horizontal"
+          ColumnWidth="*">
+
+            <!-- Row styling -->
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+
+                    <!-- Default appearance -->
+                    <Setter Property="Background" Value="White"/>
+                    <Setter Property="Foreground" Value="Black"/>
+                    <Setter Property="Cursor" Value="Hand"/>
+
+                    <Style.Triggers>
+
+                        <!-- Alternating row color -->
+                        <Trigger Property="AlternationIndex" Value="1">
+                            <Setter Property="Background" Value="#F5F5F5"/>
+                        </Trigger>
+
+                        <!-- Hover effect -->
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#DBEAFE"/>
+                        </Trigger>
+
+                        <!-- Selected row -->
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="#2563EB"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+
+                    </Style.Triggers>
+
+                </Style>
+            </DataGrid.RowStyle>
+
+            <!-- Cell styling -->
+            <DataGrid.CellStyle>
+                <Style TargetType="DataGridCell">
+
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="BorderThickness" Value="0"/>
+                    <Setter Property="Foreground"
+                    Value="{Binding Foreground,
+                    RelativeSource={RelativeSource AncestorType=DataGridRow}}"/>
+
+                    <Style.Triggers>
+
+                        <!-- Selected cell -->
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+
+                    </Style.Triggers>
+
+                </Style>
+            </DataGrid.CellStyle>
+
+        </DataGrid>
+
+
 
         <!-- Buttons -->
         <Grid Grid.Row="2" Margin="0,15,0,0">
-
+            <Label x:Name="lblSelectedInvoice"
+               Content="No invoice selected"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"
+               FontWeight="SemiBold"
+               Foreground="Gray"/>
             <Button x:Name="btnClear"
                 Content="Clear Selection"
                 Width="130"
@@ -68,6 +139,7 @@
                 <Button x:Name="btnSelect"
                     Content="Select Invoice"
                     Width="120"
+                    IsEnabled="False"
                     Click="btnSelect_Click"/>
 
             </StackPanel>
