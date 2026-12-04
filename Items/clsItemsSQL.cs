@@ -1,9 +1,11 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Reflection;
 
 namespace InvoiceProjectPrototype.Items
 {
+    /// <summary>
+    /// SQL statements for the Items window.
+    /// </summary>
     public class clsItemsSQL
     {
         /// <summary>
@@ -12,8 +14,35 @@ namespace InvoiceProjectPrototype.Items
         /// <returns>All items.</returns>
         public string SelectAllItems()
         {
-            string sSQL = "SELECT ItemCode, ItemDesc, Cost FROM ItemDesc";
-            return sSQL;
+            try
+            {
+                // Get all items, sorted by code.
+                string sSQL = "SELECT ItemCode, ItemDesc, Cost FROM ItemDesc ORDER BY ItemCode";
+                return sSQL;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(MethodInfo.GetCurrentMethod()?.DeclaringType?.Name + "." + MethodInfo.GetCurrentMethod()?.Name + " -> " + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Counts items with a code.
+        /// </summary>
+        /// <param name="sItemCode">Item code.</param>
+        /// <returns>Count of items with code.</returns>
+        public string SelectItemCount(string sItemCode)
+        {
+            try
+            {
+                // Zero means the code is not used yet.
+                string sSQL = "SELECT COUNT(*) FROM ItemDesc WHERE ItemCode = '" + sItemCode + "'";
+                return sSQL;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(MethodInfo.GetCurrentMethod()?.DeclaringType?.Name + "." + MethodInfo.GetCurrentMethod()?.Name + " -> " + ex.Message);
+            }
         }
 
         /// <summary>
@@ -23,8 +52,16 @@ namespace InvoiceProjectPrototype.Items
         /// <returns>Invoice numbers that use item.</returns>
         public string SelectInvoicesWithItem(string sItemCode)
         {
-            string sSQL = "SELECT DISTINCT InvoiceNum FROM LineItems WHERE ItemCode = '" + sItemCode + "'";
-            return sSQL;
+            try
+            {
+                // DISTINCT lists each invoice once.
+                string sSQL = "SELECT DISTINCT InvoiceNum FROM LineItems WHERE ItemCode = '" + sItemCode + "' ORDER BY InvoiceNum";
+                return sSQL;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(MethodInfo.GetCurrentMethod()?.DeclaringType?.Name + "." + MethodInfo.GetCurrentMethod()?.Name + " -> " + ex.Message);
+            }
         }
 
         /// <summary>
@@ -36,8 +73,16 @@ namespace InvoiceProjectPrototype.Items
         /// <returns>Insert statement.</returns>
         public string InsertItem(string sItemCode, string sItemDesc, string sCost)
         {
-            string sSQL = "INSERT INTO ItemDesc (ItemCode, ItemDesc, Cost) VALUES ('" + sItemCode + "', '" + sItemDesc + "', " + sCost + ")";
-            return sSQL;
+            try
+            {
+                // Text goes in quotes.
+                string sSQL = "INSERT INTO ItemDesc (ItemCode, ItemDesc, Cost) VALUES ('" + sItemCode + "', '" + sItemDesc + "', " + sCost + ")";
+                return sSQL;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(MethodInfo.GetCurrentMethod()?.DeclaringType?.Name + "." + MethodInfo.GetCurrentMethod()?.Name + " -> " + ex.Message);
+            }
         }
 
         /// <summary>
@@ -49,8 +94,16 @@ namespace InvoiceProjectPrototype.Items
         /// <returns>Update statement.</returns>
         public string UpdateItem(string sItemCode, string sItemDesc, string sCost)
         {
-            string sSQL = "UPDATE ItemDesc SET ItemDesc = '" + sItemDesc + "', Cost = " + sCost + " WHERE ItemCode = '" + sItemCode + "'";
-            return sSQL;
+            try
+            {
+                // Code is not changed. It is only used to find the item.
+                string sSQL = "UPDATE ItemDesc SET ItemDesc = '" + sItemDesc + "', Cost = " + sCost + " WHERE ItemCode = '" + sItemCode + "'";
+                return sSQL;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(MethodInfo.GetCurrentMethod()?.DeclaringType?.Name + "." + MethodInfo.GetCurrentMethod()?.Name + " -> " + ex.Message);
+            }
         }
 
         /// <summary>
@@ -60,8 +113,15 @@ namespace InvoiceProjectPrototype.Items
         /// <returns>Delete statement.</returns>
         public string DeleteItem(string sItemCode)
         {
-            string sSQL = "DELETE FROM ItemDesc WHERE ItemCode = '" + sItemCode + "'";
-            return sSQL;
+            try
+            {
+                string sSQL = "DELETE FROM ItemDesc WHERE ItemCode = '" + sItemCode + "'";
+                return sSQL;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(MethodInfo.GetCurrentMethod()?.DeclaringType?.Name + "." + MethodInfo.GetCurrentMethod()?.Name + " -> " + ex.Message);
+            }
         }
     }
 }

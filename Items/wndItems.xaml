@@ -9,31 +9,86 @@
         Height="450"
         Width="800"
         WindowStartupLocation="CenterOwner">
-    <Grid Margin="15">
+    <Window.Resources>
+        <!-- Styles with x:Key are only used where named. -->
+        <!-- Styles without x:Key are used by every control of that type. -->
+
+        <!-- Space around the window edge. -->
+        <Style x:Key="ItemsGrid" TargetType="Grid">
+            <Setter Property="Margin" Value="15"/>
+        </Style>
+
+        <!-- Space between the grid and right panel. -->
+        <Style x:Key="DetailsPanel" TargetType="StackPanel">
+            <Setter Property="Margin" Value="15,0,0,0"/>
+        </Style>
+
+        <!-- Gray every other row. -->
+        <Style TargetType="DataGrid">
+            <Setter Property="AlternatingRowBackground" Value="#F2F2F2"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+        </Style>
+
+        <Style TargetType="Label">
+            <Setter Property="Padding" Value="0,5,0,2"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+            <!-- Gray when read only. -->
+            <Style.Triggers>
+                <Trigger Property="IsReadOnly" Value="True">
+                    <Setter Property="Background" Value="#E8E8E8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Style="{StaticResource ItemsGrid}">
+        <!-- Left column fills space. Right column is 250 wide. -->
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="250"/>
         </Grid.ColumnDefinitions>
 
-        <!-- List of all items -->
+        <!-- List of all items. -->
+        <!-- Columns are set by hand. Read only. One row at a time. -->
         <DataGrid x:Name="dgItems"
                   Grid.Column="0"
-                  AutoGenerateColumns="True"
+                  AutoGenerateColumns="False"
                   IsReadOnly="True"
                   CanUserAddRows="False"
-                  SelectionMode="Single"/>
+                  SelectionMode="Single"
+                  SelectionChanged="dgItems_SelectionChanged">
+            <DataGrid.Columns>
+                <!-- Binding is the clsItem property to show. -->
+                <DataGridTextColumn Header="Code" Binding="{Binding ItemCode}"/>
+                <DataGridTextColumn Header="Description" Binding="{Binding ItemDesc}" Width="*"/>
+                <!-- C means currency, like $60.00. -->
+                <DataGridTextColumn Header="Cost" Binding="{Binding Cost, StringFormat=C}"/>
+            </DataGrid.Columns>
+        </DataGrid>
 
-        <!-- Selected item details and buttons -->
-        <StackPanel Grid.Column="1" Margin="15,0,0,0">
+        <!-- Selected item details and buttons. -->
+        <StackPanel Grid.Column="1" Style="{StaticResource DetailsPanel}">
+            <!-- MaxLength matches the database field size. -->
             <Label Content="Item Code"/>
-            <TextBox x:Name="txtItemCode"/>
+            <TextBox x:Name="txtItemCode" MaxLength="4"/>
 
             <Label Content="Description"/>
-            <TextBox x:Name="txtDescription"/>
+            <TextBox x:Name="txtDescription" MaxLength="50"/>
 
             <Label Content="Cost"/>
-            <TextBox x:Name="txtCost"/>
+            <TextBox x:Name="txtCost" MaxLength="12"/>
 
+            <!-- Extra space above the first button. -->
             <Button x:Name="btnAdd"
                     Content="Add Item"
                     Margin="0,15,0,5"
@@ -41,13 +96,15 @@
 
             <Button x:Name="btnEdit"
                     Content="Save Changes"
-                    Margin="0,0,0,5"
                     Click="btnEdit_Click"/>
 
             <Button x:Name="btnDelete"
                     Content="Delete Item"
-                    Margin="0,0,0,5"
                     Click="btnDelete_Click"/>
+
+            <Button x:Name="btnClear"
+                    Content="New Item"
+                    Click="btnClear_Click"/>
 
             <Button x:Name="btnClose"
                     Content="Close"
